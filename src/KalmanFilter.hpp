@@ -31,15 +31,11 @@ inline constexpr const char* NonPositiveDefiniteSensorErrorCovariance{
     "input"};
 }  // namespace KalmanFilterErrors
 
-template <typename ScalarType, int StateDimension, int SensorDimension>
+template <typename ScalarType, int StateDimension>
 class KalmanFilter {
   public:
     using StateSpaceVector = Eigen::Matrix<ScalarType, StateDimension, 1>;
     using StateSpaceMatrix = Eigen::Matrix<ScalarType, StateDimension, StateDimension>;
-
-    using SensorSpaceMatrix = Eigen::Matrix<ScalarType, SensorDimension, SensorDimension>;
-
-    using MeasurementMatrix = Eigen::Matrix<ScalarType, SensorDimension, StateDimension>;
 
     KalmanFilter(const StateSpaceVector& stateVector, const StateSpaceMatrix& transitionMatrix,
                  const StateSpaceMatrix& errorCovarianceMatrix,
