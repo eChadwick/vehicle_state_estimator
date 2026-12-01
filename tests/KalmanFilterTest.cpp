@@ -114,41 +114,44 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, PredictStep) {
     EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedErrorCovarianceMatrix));
 }
 
-// TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
-//     using ScalarType = double;
-//     constexpr int StateDimension = 2;
-//     constexpr int SensorDimension = 1;
+TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
+    using ScalarType = double;
+    constexpr int StateDimension = 2;
+    constexpr int SensorDimension = 2;
 
-//     KalmanFilterTestParams<ScalarType, StateDimension> params;
-//     params.stateVector << 2.0, 4.0;
-//     // clang-format off
-//     params.errorCovarianceMatrix << 2.0, 0.0,
-//                                     0.0, 4.0;
-//     // clang-format on
-//     KalmanFilter<ScalarType, StateDimension> uUt =
-//     KalmanFilterFromParams(params);
+    KalmanFilterTestParams<ScalarType, StateDimension> filterParams;
+    Eigen::Matrix<ScalarType, SensorDimension, 1> testSensorReading;
+    Eigen::Matrix<ScalarType, SensorDimension, SensorDimension> testSensorErrorCovariance;
+    Eigen::Matrix<ScalarType, SensorDimension, StateDimension> testMeasurementMatrix;
+    StateSpaceVector<ScalarType, StateDimension> expectedStateVector;
+    StateSpaceMatrix<ScalarType, StateDimension> expectedErrorCovarianceMatrix;
 
-//     Eigen::Matrix<ScalarType, 1, 1> sensorReading;
-//     sensorReading << 8.0;
+    // clang-format off
+    filterParams.stateVector << 2.0, 4.0;
+    filterParams.errorCovarianceMatrix << 2.0, 0.0,
+                                    0.0, 2.0;
+    
+    testSensorReading << 6.0, 12.0;
 
-//     Eigen::Matrix<ScalarType, 1, 2> measurementMatrix;
-//     measurementMatrix << 1.0, 0.5;
+    testSensorErrorCovariance << 2.0, 0.0,
+                             0.0, 2.0;
 
-//     Eigen::Matrix<ScalarType, 1, 1> sensorErrorCovariance;
-//     sensorErrorCovariance << 1.0;
+    testMeasurementMatrix << 1.0, 0.0,
+                         1.0, 1.0;
 
-//     uUt.Update(sensorReading, measurementMatrix, sensorErrorCovariance);
+    expectedStateVector << 4.8, 5.6;
 
-//     StateSpaceVector<ScalarType, StateDimension> expectedStateVector;
-//     expectedStateVector << 4.0, 6.0;
-//     StateSpaceMatrix<ScalarType, StateDimension> expectedErrorCovarianceMatrix;
-//     // clang-format off
-//     expectedErrorCovarianceMatrix << 1.0, -1.0,
-//                                     -1.0, 3.0;
-//     // clang-format on
-//     EXPECT_TRUE(uUt.GetStateVector().isApprox(expectedStateVector));
-//     EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedErrorCovarianceMatrix));
-// }
+    expectedErrorCovarianceMatrix <<  0.8, -0.4,
+                                     -0.4,  1.2;
+    // clang-format on
+
+    KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(filterParams);
+    uUt.Update<SensorDimension>(testSensorReading, testSensorErrorCovariance,
+                                testMeasurementMatrix);
+
+    EXPECT_TRUE(uUt.GetStateVector().isApprox(expectedStateVector));
+    EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedErrorCovarianceMatrix));
+}
 
 TEST(KalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
     KalmanFilterTestParams<double, 2> params;
