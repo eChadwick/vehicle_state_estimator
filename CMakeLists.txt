@@ -35,12 +35,18 @@ set(TEST_SOURCES
     tests/KalmanFilterTest.cpp
 )
 
-# 1. Standard Unit Tests (with Sanitizers)
+# Standard unit tests
 add_executable(unit_tests ${TEST_SOURCES})
 target_link_libraries(unit_tests PRIVATE GTest::gtest_main GTest::gtest kalman_core)
 target_include_directories(unit_tests PRIVATE tests/fixtures)
 
-# 2. Dedicated Coverage Unit Tests (Instrumented)
+# Unit tests with symbols
+add_executable(unit_tests_debug ${TEST_SOURCES})
+target_link_libraries(unit_tests_debug PRIVATE GTest::gtest_main GTest::gtest kalman_core)
+target_include_directories(unit_tests_debug PRIVATE tests/fixtures)
+target_compile_options(unit_tests_debug PRIVATE -g -O0)
+
+# Dedicated coverage unit tests
 add_executable(unit_tests_cov ${TEST_SOURCES})
 target_link_libraries(unit_tests_cov PRIVATE GTest::gtest_main GTest::gtest kalman_core)
 target_include_directories(unit_tests_cov PRIVATE tests/fixtures)
@@ -88,8 +94,8 @@ add_custom_target(run_tests
 )
 
 add_custom_target(debug_tests
-    COMMAND gdb ./unit_tests
-    DEPENDS unit_tests
+    COMMAND gdb ./unit_tests_debug
+    DEPENDS unit_tests_debug
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMENT "Launching test binary in GDB..."
 )
