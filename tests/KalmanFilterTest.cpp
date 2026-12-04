@@ -116,7 +116,7 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, PredictStep) {
 
 TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
     using ScalarType = double;
-    constexpr int StateDimension = 2;
+    constexpr int StateDimension = 3;
     constexpr int SensorDimension = 2;
 
     KalmanFilterTestParams<ScalarType, StateDimension> filterParams;
@@ -127,22 +127,21 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
     StateSpaceMatrix<ScalarType, StateDimension> expectedErrorCovarianceMatrix;
 
     // clang-format off
-    filterParams.stateVector << 2.0, 4.0;
-    filterParams.errorCovarianceMatrix << 2.0, 0.0,
-                                    0.0, 2.0;
-    
-    testSensorReading << 6.0, 12.0;
+    filterParams.stateVector << 2.0, 4.0, 1.0;
 
-    testSensorErrorCovariance << 2.0, 0.0,
-                             0.0, 2.0;
+    testSensorReading << 4.0, 9.0;
 
-    testMeasurementMatrix << 1.0, 0.0,
-                         1.0, 1.0;
+    testSensorErrorCovariance << 1.0, 0.0,
+                                 0.0, 1.0;
 
-    expectedStateVector << 4.8, 5.6;
+    testMeasurementMatrix << 1.0, 0.0, 0.0,
+                             0.0, 1.0, 1.0;
 
-    expectedErrorCovarianceMatrix <<  0.8, -0.4,
-                                     -0.4,  1.2;
+    expectedStateVector << 3.0, 16.0 / 3.0, 7.0 / 3.0;
+
+    expectedErrorCovarianceMatrix << 0.5,        0.0,        0.0,
+                                     0.0,  2.0 / 3.0, -1.0 / 3.0,
+                                     0.0, -1.0 / 3.0,  2.0 / 3.0;
     // clang-format on
 
     KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(filterParams);
