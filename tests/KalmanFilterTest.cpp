@@ -1,4 +1,6 @@
 #include <Eigen/Dense>
+#include <limits>
+#include <stdexcept>
 #include <string>
 
 #include "KalmanFilter.hpp"
