@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "KalmanFilter.hpp"
+#include "LinearKalmanFilter.hpp"
 #include "ZeroAllocationTestFixture.hpp"
 #include "gtest/gtest.h"
 
@@ -14,7 +14,7 @@ template <typename ScalarType, int StateDimension>
 using StateSpaceMatrix = Eigen::Matrix<ScalarType, StateDimension, StateDimension>;
 
 template <typename ScalarType, int StateDimension>
-struct KalmanFilterTestParams {
+struct FilterParams {
     StateSpaceVector<ScalarType, StateDimension> stateVector =
         StateSpaceVector<ScalarType, StateDimension>::Zero();
     StateSpaceMatrix<ScalarType, StateDimension> transitionMatrix =
@@ -26,8 +26,8 @@ struct KalmanFilterTestParams {
 };
 
 template <typename ScalarType, int StateDimension>
-void EXPECT_FILTER_EQ(const KalmanFilter<ScalarType, StateDimension>& filter,
-                      const KalmanFilterTestParams<ScalarType, StateDimension>& params) {
+void EXPECT_FILTER_EQ(const LinearKalmanFilter<ScalarType, StateDimension>& filter,
+                      const FilterParams<ScalarType, StateDimension>& params) {
     EXPECT_TRUE(params.stateVector.isApprox(filter.GetStateVector()));
     EXPECT_TRUE(params.transitionMatrix.isApprox(filter.GetTransitionMatrix()));
     EXPECT_TRUE(params.errorCovarianceMatrix.isApprox(filter.GetErrorCovarianceMatrix()));
@@ -35,63 +35,63 @@ void EXPECT_FILTER_EQ(const KalmanFilter<ScalarType, StateDimension>& filter,
 }
 
 template <typename ScalarType, int StateDimension>
-KalmanFilter<ScalarType, StateDimension> KalmanFilterFromParams(
-    KalmanFilterTestParams<ScalarType, StateDimension> params) {
-    return KalmanFilter<ScalarType, StateDimension>{params.stateVector, params.transitionMatrix,
-                                                    params.errorCovarianceMatrix,
-                                                    params.processNoiseMatrix};
+LinearKalmanFilter<ScalarType, StateDimension> LinearKalmanFilterFromParams(
+    FilterParams<ScalarType, StateDimension> params) {
+    return LinearKalmanFilter<ScalarType, StateDimension>{
+        params.stateVector, params.transitionMatrix, params.errorCovarianceMatrix,
+        params.processNoiseMatrix};
 };
 
-class KalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {
+class LinearKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {
     using ZeroAllocationTestFixture::SetUp;
     using ZeroAllocationTestFixture::TearDown;
 };
 
-TEST_F(KalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
+TEST_F(LinearKalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
     constexpr int StateDimension = 2;
 
     {
         using ScalarType = double;
-        KalmanFilterTestParams<ScalarType, StateDimension> params;
-        KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(params);
+        FilterParams<ScalarType, StateDimension> params;
+        LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(params);
 
         EXPECT_FILTER_EQ(uUt, params);
     }
 
     {
         using ScalarType = float;
-        KalmanFilterTestParams<ScalarType, StateDimension> params;
-        KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(params);
+        FilterParams<ScalarType, StateDimension> params;
+        LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(params);
 
         EXPECT_FILTER_EQ(uUt, params);
     }
 }
 
-TEST_F(KalmanFilterZeroAllocationTestFixture, TemplatizedStateDimensions) {
+TEST_F(LinearKalmanFilterZeroAllocationTestFixture, TemplatizedStateDimensions) {
     using ScalarType = double;
 
     {
         constexpr int StateDimension = 2;
-        KalmanFilterTestParams<ScalarType, StateDimension> params;
-        KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(params);
+        FilterParams<ScalarType, StateDimension> params;
+        LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(params);
 
         EXPECT_FILTER_EQ(uUt, params);
     }
 
     {
         constexpr int StateDimension = 3;
-        KalmanFilterTestParams<ScalarType, StateDimension> params;
-        KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(params);
+        FilterParams<ScalarType, StateDimension> params;
+        LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(params);
 
         EXPECT_FILTER_EQ(uUt, params);
     }
 }
 
-TEST_F(KalmanFilterZeroAllocationTestFixture, PredictStep) {
+TEST_F(LinearKalmanFilterZeroAllocationTestFixture, PredictStep) {
     using ScalarType = double;
     constexpr int StateDimension = 2;
 
-    KalmanFilterTestParams<ScalarType, StateDimension> params;
+    FilterParams<ScalarType, StateDimension> params;
     params.stateVector << 1, 2;
     // clang-format off
     params.transitionMatrix << 1, 2, 
@@ -101,7 +101,7 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, PredictStep) {
     params.processNoiseMatrix << 0.5, 0.1,
                                  0.1, 0.25;
     // clang-format on
-    KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(params);
+    LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(params);
 
     uUt.Predict();
 
@@ -116,12 +116,12 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, PredictStep) {
     EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedErrorCovarianceMatrix));
 }
 
-TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
+TEST_F(LinearKalmanFilterZeroAllocationTestFixture, UpdateStep) {
     using ScalarType = double;
     constexpr int StateDimension = 3;
     constexpr int SensorDimension = 2;
 
-    KalmanFilterTestParams<ScalarType, StateDimension> filterParams;
+    FilterParams<ScalarType, StateDimension> filterParams;
     Eigen::Matrix<ScalarType, SensorDimension, 1> testSensorReading;
     Eigen::Matrix<ScalarType, SensorDimension, SensorDimension> testSensorErrorCovariance;
     Eigen::Matrix<ScalarType, SensorDimension, StateDimension> testMeasurementMatrix;
@@ -146,7 +146,7 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
                                      0.0, -1.0 / 3.0,  2.0 / 3.0;
     // clang-format on
 
-    KalmanFilter<ScalarType, StateDimension> uUt = KalmanFilterFromParams(filterParams);
+    LinearKalmanFilter<ScalarType, StateDimension> uUt = LinearKalmanFilterFromParams(filterParams);
     uUt.Update<SensorDimension>(testSensorReading, testSensorErrorCovariance,
                                 testMeasurementMatrix);
 
@@ -155,13 +155,13 @@ TEST_F(KalmanFilterZeroAllocationTestFixture, UpdateStep) {
 }
 
 TEST(KalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
-    KalmanFilterTestParams<double, 2> params;
+    FilterParams<double, 2> params;
     params.errorCovarianceMatrix(1, 0)++;
 
     EXPECT_THROW(
         {
             try {
-                KalmanFilterFromParams(params);
+                LinearKalmanFilterFromParams(params);
             } catch (const std::invalid_argument& e) {
                 EXPECT_STREQ(e.what(), KalmanFilterErrors::AsymmetricErrorCovariance);
                 throw;
@@ -171,13 +171,13 @@ TEST(KalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
 }
 
 TEST(KalmanFilterInitTests, InitWithAsymmetricProcessNoiseIsError) {
-    KalmanFilterTestParams<double, 2> params;
+    FilterParams<double, 2> params;
     params.processNoiseMatrix(1, 0)++;
 
     EXPECT_THROW(
         {
             try {
-                KalmanFilterFromParams(params);
+                LinearKalmanFilterFromParams(params);
             } catch (const std::invalid_argument& e) {
                 EXPECT_STREQ(e.what(), KalmanFilterErrors::AsymmetricProcessNoise);
                 throw;
@@ -192,13 +192,13 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
 
     for (double badVal : invalidValues) {
         {
-            KalmanFilterTestParams<double, 2> params;
+            FilterParams<double, 2> params;
             params.stateVector(0) = badVal;
 
             EXPECT_THROW(
                 {
                     try {
-                        KalmanFilterFromParams(params);
+                        LinearKalmanFilterFromParams(params);
                     } catch (const std::invalid_argument& e) {
                         EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteStateVector);
                         throw;
@@ -208,13 +208,13 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
         }
 
         {
-            KalmanFilterTestParams<double, 2> params;
+            FilterParams<double, 2> params;
             params.transitionMatrix(0, 0) = badVal;
 
             EXPECT_THROW(
                 {
                     try {
-                        KalmanFilterFromParams(params);
+                        LinearKalmanFilterFromParams(params);
                     } catch (const std::invalid_argument& e) {
                         EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteTransitionMatrix);
                         throw;
@@ -224,13 +224,13 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
         }
 
         {
-            KalmanFilterTestParams<double, 2> params;
+            FilterParams<double, 2> params;
             params.errorCovarianceMatrix(0, 0) = badVal;
 
             EXPECT_THROW(
                 {
                     try {
-                        KalmanFilterFromParams(params);
+                        LinearKalmanFilterFromParams(params);
                     } catch (const std::invalid_argument& e) {
                         EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteErrorCovarianceMatrix);
                         throw;
@@ -240,13 +240,13 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
         }
 
         {
-            KalmanFilterTestParams<double, 2> params;
+            FilterParams<double, 2> params;
             params.processNoiseMatrix(0, 0) = badVal;
 
             EXPECT_THROW(
                 {
                     try {
-                        KalmanFilterFromParams(params);
+                        LinearKalmanFilterFromParams(params);
                     } catch (const std::invalid_argument& e) {
                         EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteProcessNoiseMatrix);
                         throw;
@@ -259,13 +259,13 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
 
 TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteErrorCovarianceMatrixIsError) {
     {
-        KalmanFilterTestParams<double, 2> params;
+        FilterParams<double, 2> params;
         params.errorCovarianceMatrix(1, 1) *= -1;
 
         EXPECT_THROW(
             {
                 try {
-                    KalmanFilterFromParams(params);
+                    LinearKalmanFilterFromParams(params);
                 } catch (const std::invalid_argument& e) {
                     EXPECT_STREQ(e.what(),
                                  KalmanFilterErrors::NonPositiveSemiDefiniteErrorCovariance);
@@ -276,13 +276,13 @@ TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteErrorCovarianceMatrix
     }
 
     {
-        KalmanFilterTestParams<double, 2> params;
+        FilterParams<double, 2> params;
         params.errorCovarianceMatrix << 1.0, 5.0, 5.0, 1.0;
 
         EXPECT_THROW(
             {
                 try {
-                    KalmanFilterFromParams(params);
+                    LinearKalmanFilterFromParams(params);
                 } catch (const std::invalid_argument& e) {
                     EXPECT_STREQ(e.what(),
                                  KalmanFilterErrors::NonPositiveSemiDefiniteErrorCovariance);
@@ -295,13 +295,13 @@ TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteErrorCovarianceMatrix
 
 TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteProcessNoiseMatrixIsError) {
     {
-        KalmanFilterTestParams<double, 2> params;
+        FilterParams<double, 2> params;
         params.processNoiseMatrix(1, 1) *= -1;
 
         EXPECT_THROW(
             {
                 try {
-                    KalmanFilterFromParams(params);
+                    LinearKalmanFilterFromParams(params);
                 } catch (const std::invalid_argument& e) {
                     EXPECT_STREQ(e.what(), KalmanFilterErrors::NonPositiveSemiDefiniteProcessNoise);
                     throw;
@@ -311,13 +311,13 @@ TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteProcessNoiseMatrixIsE
     }
 
     {
-        KalmanFilterTestParams<double, 2> params;
+        FilterParams<double, 2> params;
         params.processNoiseMatrix << 1.0, 5.0, 5.0, 1.0;
 
         EXPECT_THROW(
             {
                 try {
-                    KalmanFilterFromParams(params);
+                    LinearKalmanFilterFromParams(params);
                 } catch (const std::invalid_argument& e) {
                     EXPECT_STREQ(e.what(), KalmanFilterErrors::NonPositiveSemiDefiniteProcessNoise);
                     throw;

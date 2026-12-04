@@ -7,17 +7,18 @@
 #include "KalmanFilterBase.hpp"
 
 template <typename ScalarType, int StateDimension>
-class KalmanFilter : public KalmanFilterBase<KalmanFilter<ScalarType, StateDimension>, ScalarType,
-                                             StateDimension> {
+class LinearKalmanFilter : public KalmanFilterBase<LinearKalmanFilter<ScalarType, StateDimension>,
+                                                   ScalarType, StateDimension> {
   public:
-    using Base =
-        KalmanFilterBase<KalmanFilter<ScalarType, StateDimension>, ScalarType, StateDimension>;
+    using Base = KalmanFilterBase<LinearKalmanFilter<ScalarType, StateDimension>, ScalarType,
+                                  StateDimension>;
     using typename Base::StateSpaceMatrix;
     using typename Base::StateSpaceVector;
 
-    KalmanFilter(const StateSpaceVector& stateVector, const StateSpaceMatrix& transitionMatrix,
-                 const StateSpaceMatrix& errorCovarianceMatrix,
-                 const StateSpaceMatrix& processNoiseMatrix)
+    LinearKalmanFilter(const StateSpaceVector& stateVector,
+                       const StateSpaceMatrix& transitionMatrix,
+                       const StateSpaceMatrix& errorCovarianceMatrix,
+                       const StateSpaceMatrix& processNoiseMatrix)
         : Base(stateVector, errorCovarianceMatrix, processNoiseMatrix) {
         InitTransitionMatrix(transitionMatrix);
     }

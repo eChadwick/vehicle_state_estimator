@@ -32,7 +32,8 @@ target_link_libraries(kalman_core INTERFACE Eigen3::Eigen)
 set(TEST_SOURCES
     tests/fixtures/ZeroAllocationTestFixtureTest.cpp
     tests/fixtures/ZeroAllocationTestFixture.cpp
-    tests/KalmanFilterTest.cpp
+    tests/LinearKalmanFilterTest.cpp
+    tests/ExtendedKalmanFilterTest.cpp
 )
 
 # Standard unit tests
