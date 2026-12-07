@@ -1,0 +1,67 @@
+#include <Eigen/Dense>
+
+#include "ExtendedKalmanFilter.hpp"
+#include "ZeroAllocationTestFixture.hpp"
+#include "gtest/gtest.h"
+
+namespace {
+
+template <typename ScalarType, int StateDimension>
+using StateSpaceVector = Eigen::Matrix<ScalarType, StateDimension, 1>;
+
+template <typename ScalarType, int StateDimension>
+using StateSpaceMatrix = Eigen::Matrix<ScalarType, StateDimension, StateDimension>;
+
+template <typename ScalarType, int StateDimension>
+struct FilterParams {
+    StateSpaceVector<ScalarType, StateDimension> stateVector =
+        StateSpaceVector<ScalarType, StateDimension>::Zero();
+    StateSpaceMatrix<ScalarType, StateDimension> errorCovarianceMatrix =
+        StateSpaceMatrix<ScalarType, StateDimension>::Identity();
+    StateSpaceMatrix<ScalarType, StateDimension> processNoiseMatrix =
+        StateSpaceMatrix<ScalarType, StateDimension>::Identity();
+};
+
+template <typename ScalarType, int StateDimension>
+void EXPECT_FILTER_EQ(const ExtendedKalmanFilter<ScalarType, StateDimension>& filter,
+                      const FilterParams<ScalarType, StateDimension>& params) {
+    EXPECT_TRUE(params.stateVector.isApprox(filter.GetStateVector()));
+    EXPECT_TRUE(params.errorCovarianceMatrix.isApprox(filter.GetErrorCovarianceMatrix()));
+    EXPECT_TRUE(params.processNoiseMatrix.isApprox(filter.GetProcessNoiseMatrix()));
+}
+
+template <typename ScalarType, int StateDimension>
+ExtendedKalmanFilter<ScalarType, StateDimension> ExtendedKalmanFilterFromParams(
+    FilterParams<ScalarType, StateDimension> params) {
+    return ExtendedKalmanFilter<ScalarType, StateDimension>{
+        params.stateVector, params.errorCovarianceMatrix, params.processNoiseMatrix};
+};
+
+class ExtendedKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {
+    using ZeroAllocationTestFixture::SetUp;
+    using ZeroAllocationTestFixture::TearDown;
+};
+
+TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
+    constexpr int StateDimension = 2;
+
+    {
+        using ScalarType = double;
+        FilterParams<ScalarType, StateDimension> params;
+        ExtendedKalmanFilter<ScalarType, StateDimension> uUt =
+            ExtendedKalmanFilterFromParams(params);
+
+        EXPECT_FILTER_EQ(uUt, params);
+    }
+
+    {
+        using ScalarType = float;
+        FilterParams<ScalarType, StateDimension> params;
+        ExtendedKalmanFilter<ScalarType, StateDimension> uUt =
+            ExtendedKalmanFilterFromParams(params);
+
+        EXPECT_FILTER_EQ(uUt, params);
+    }
+}
+
+}  // namespace

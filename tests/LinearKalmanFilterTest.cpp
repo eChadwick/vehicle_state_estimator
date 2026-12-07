@@ -7,6 +7,8 @@
 #include "ZeroAllocationTestFixture.hpp"
 #include "gtest/gtest.h"
 
+namespace {
+
 template <typename ScalarType, int StateDimension>
 using StateSpaceVector = Eigen::Matrix<ScalarType, StateDimension, 1>;
 
@@ -326,3 +328,5 @@ TEST(KalmanFilterInitTests, InitWithNonPositiveSemiDefiniteProcessNoiseMatrixIsE
             std::invalid_argument);
     }
 }
+
+}  // namespace
