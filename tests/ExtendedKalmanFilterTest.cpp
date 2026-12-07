@@ -173,4 +173,40 @@ TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
     }
 }
 
+TEST(ExtendedKalmanFilterInitTests, InitWithNonPositiveSemiDefiniteErrorCovarianceMatrixIsError) {
+    {
+        FilterParams<double, 2> params;
+        params.errorCovarianceMatrix(1, 1) *= -1;
+
+        EXPECT_THROW(
+            {
+                try {
+                    ExtendedKalmanFilterFromParams(params);
+                } catch (const std::invalid_argument& e) {
+                    EXPECT_STREQ(e.what(),
+                                 KalmanFilterErrors::NonPositiveSemiDefiniteErrorCovariance);
+                    throw;
+                }
+            },
+            std::invalid_argument);
+    }
+
+    {
+        FilterParams<double, 2> params;
+        params.errorCovarianceMatrix << 1.0, 5.0, 5.0, 1.0;
+
+        EXPECT_THROW(
+            {
+                try {
+                    ExtendedKalmanFilterFromParams(params);
+                } catch (const std::invalid_argument& e) {
+                    EXPECT_STREQ(e.what(),
+                                 KalmanFilterErrors::NonPositiveSemiDefiniteErrorCovariance);
+                    throw;
+                }
+            },
+            std::invalid_argument);
+    }
+}
+
 }  // namespace
