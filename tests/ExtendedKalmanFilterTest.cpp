@@ -119,7 +119,7 @@ TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricProcessNoiseIsError) {
         std::invalid_argument);
 }
 
-TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
+TEST(ExtendedKalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
     const double invalidValues[] = {std::numeric_limits<double>::quiet_NaN(),
                                     std::numeric_limits<double>::infinity()};
 
