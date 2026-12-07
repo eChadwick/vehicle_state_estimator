@@ -118,4 +118,59 @@ TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricProcessNoiseIsError) {
         std::invalid_argument);
 }
 
+TEST(KalmanFilterInitTests, InitWithInvalidNumericInputsIsError) {
+    const double invalidValues[] = {std::numeric_limits<double>::quiet_NaN(),
+                                    std::numeric_limits<double>::infinity()};
+
+    for (double badVal : invalidValues) {
+        {
+            FilterParams<double, 2> params;
+            params.stateVector(0) = badVal;
+
+            EXPECT_THROW(
+                {
+                    try {
+                        ExtendedKalmanFilterFromParams(params);
+                    } catch (const std::invalid_argument& e) {
+                        EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteStateVector);
+                        throw;
+                    }
+                },
+                std::invalid_argument);
+        }
+
+        {
+            FilterParams<double, 2> params;
+            params.errorCovarianceMatrix(0, 0) = badVal;
+
+            EXPECT_THROW(
+                {
+                    try {
+                        ExtendedKalmanFilterFromParams(params);
+                    } catch (const std::invalid_argument& e) {
+                        EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteErrorCovarianceMatrix);
+                        throw;
+                    }
+                },
+                std::invalid_argument);
+        }
+
+        {
+            FilterParams<double, 2> params;
+            params.processNoiseMatrix(0, 0) = badVal;
+
+            EXPECT_THROW(
+                {
+                    try {
+                        ExtendedKalmanFilterFromParams(params);
+                    } catch (const std::invalid_argument& e) {
+                        EXPECT_STREQ(e.what(), KalmanFilterErrors::NonFiniteProcessNoiseMatrix);
+                        throw;
+                    }
+                },
+                std::invalid_argument);
+        }
+    }
+}
+
 }  // namespace
