@@ -36,12 +36,9 @@ ExtendedKalmanFilter<ScalarType, StateDimension> ExtendedKalmanFilterFromParams(
     FilterParams<ScalarType, StateDimension> params) {
     return ExtendedKalmanFilter<ScalarType, StateDimension>{
         params.stateVector, params.errorCovarianceMatrix, params.processNoiseMatrix};
-};
+}
 
-class ExtendedKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {
-    using ZeroAllocationTestFixture::SetUp;
-    using ZeroAllocationTestFixture::TearDown;
-};
+class ExtendedKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {};
 
 TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
     constexpr int StateDimension = 2;

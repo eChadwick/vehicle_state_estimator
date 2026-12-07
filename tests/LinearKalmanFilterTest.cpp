@@ -44,10 +44,7 @@ LinearKalmanFilter<ScalarType, StateDimension> LinearKalmanFilterFromParams(
         params.processNoiseMatrix};
 };
 
-class LinearKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {
-    using ZeroAllocationTestFixture::SetUp;
-    using ZeroAllocationTestFixture::TearDown;
-};
+class LinearKalmanFilterZeroAllocationTestFixture : public ZeroAllocationTestFixture {};
 
 TEST_F(LinearKalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
     constexpr int StateDimension = 2;
