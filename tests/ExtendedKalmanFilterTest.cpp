@@ -102,4 +102,20 @@ TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
         std::invalid_argument);
 }
 
+TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricProcessNoiseIsError) {
+    FilterParams<double, 2> params;
+    params.processNoiseMatrix(1, 0)++;
+
+    EXPECT_THROW(
+        {
+            try {
+                ExtendedKalmanFilterFromParams(params);
+            } catch (const std::invalid_argument& e) {
+                EXPECT_STREQ(e.what(), KalmanFilterErrors::AsymmetricProcessNoise);
+                throw;
+            }
+        },
+        std::invalid_argument);
+}
+
 }  // namespace
