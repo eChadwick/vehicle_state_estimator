@@ -64,4 +64,26 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedScalarTypes) {
     }
 }
 
+TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedStateDimensions) {
+    using ScalarType = double;
+
+    {
+        constexpr int StateDimension = 2;
+        FilterParams<ScalarType, StateDimension> params;
+        ExtendedKalmanFilter<ScalarType, StateDimension> uUt =
+            ExtendedKalmanFilterFromParams(params);
+
+        EXPECT_FILTER_EQ(uUt, params);
+    }
+
+    {
+        constexpr int StateDimension = 3;
+        FilterParams<ScalarType, StateDimension> params;
+        ExtendedKalmanFilter<ScalarType, StateDimension> uUt =
+            ExtendedKalmanFilterFromParams(params);
+
+        EXPECT_FILTER_EQ(uUt, params);
+    }
+}
+
 }  // namespace
