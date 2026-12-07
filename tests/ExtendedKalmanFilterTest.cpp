@@ -86,4 +86,20 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedStateDimensions
     }
 }
 
+TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
+    FilterParams<double, 2> params;
+    params.errorCovarianceMatrix(1, 0)++;
+
+    EXPECT_THROW(
+        {
+            try {
+                ExtendedKalmanFilterFromParams(params);
+            } catch (const std::invalid_argument& e) {
+                EXPECT_STREQ(e.what(), KalmanFilterErrors::AsymmetricErrorCovariance);
+                throw;
+            }
+        },
+        std::invalid_argument);
+}
+
 }  // namespace
