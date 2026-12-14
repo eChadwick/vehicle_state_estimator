@@ -84,6 +84,58 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, TemplatizedStateDimensions
     }
 }
 
+TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, Predict) {
+    using Vector = Eigen::Matrix<double, 2, 1>;
+    using Matrix = Eigen::Matrix<double, 2, 2>;
+
+    Vector initialState;
+    initialState << 10.0, 3.0;
+
+    // clang-format off
+
+    Matrix initialCovariance;
+    initialCovariance << 2.0, 0.0, 
+                         0.0, 1.0;
+
+    Matrix processNoise;
+    processNoise << 0.5, 0.0, 
+                    0.0, 0.5;
+
+    // clang-format on
+
+    struct TransitionModel {
+        double dt = 1.0;
+        Matrix jacobian;
+
+        Vector TransitionState(const Vector& entryState) const {
+            Vector nextState;
+            nextState << entryState(0) + dt * entryState(1), entryState(0);
+            return nextState;
+        }
+    };
+
+    TransitionModel transitionModel;
+    // clang-format off
+    transitionModel.jacobian << 1.0, 1.0, 
+                     0.0, 1.0;
+    // clang-format on
+
+    ExtendedKalmanFilter<double, 2> uUt(initialState, initialCovariance, processNoise);
+    uUt.Predict(transitionModel);
+
+    Vector expectedState;
+    expectedState << 13.0, 10.0;
+
+    Matrix expectedCovariance;
+    // clang-format off
+    expectedCovariance << 3.5, 1.0, 
+                          1.0, 1.5;
+    // clang-format on
+
+    EXPECT_TRUE(uUt.GetStateVector().isApprox(expectedState, 1e-12));
+    EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedCovariance, 1e-12));
+}
+
 TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
     FilterParams<double, 2> params;
     params.errorCovarianceMatrix(1, 0)++;

@@ -16,4 +16,12 @@ class ExtendedKalmanFilter
                          const StateSpaceMatrix& errorCovarianceMatrix,
                          const StateSpaceMatrix& processNoiseMatrix)
         : Base(stateVector, errorCovarianceMatrix, processNoiseMatrix) {}
+
+    template <typename T>
+    void Predict(const T& transitionModel) {
+        Base::mStateVector = transitionModel.TransitionState(Base::mStateVector);
+        Base::mErrorCovarianceMatrix = transitionModel.jacobian * Base::mErrorCovarianceMatrix *
+                                           transitionModel.jacobian.transpose() +
+                                       Base::mProcessNoiseMatrix;
+    }
 };
