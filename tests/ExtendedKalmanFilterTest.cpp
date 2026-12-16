@@ -105,7 +105,7 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, Predict) {
 
     struct TransitionModel {
         double dt = 1.0;
-        Matrix jacobian;
+        Matrix Jacobian;
 
         Vector TransitionState(const Vector& entryState) const {
             Vector nextState;
@@ -116,7 +116,7 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, Predict) {
 
     TransitionModel transitionModel;
     // clang-format off
-    transitionModel.jacobian << 1.0, 1.0, 
+    transitionModel.Jacobian << 1.0, 1.0, 
                      0.0, 1.0;
     // clang-format on
 
