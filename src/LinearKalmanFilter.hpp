@@ -30,39 +30,6 @@ class LinearKalmanFilter : public KalmanFilterBase<LinearKalmanFilter<ScalarType
             this->mProcessNoiseMatrix;
     }
 
-    template <int SensorDimension>
-    void Update(
-        const Eigen::Matrix<ScalarType, SensorDimension, 1>& sensorReading,
-        const Eigen::Matrix<ScalarType, SensorDimension, SensorDimension>& sensorErrorCovariance,
-        const Eigen::Matrix<ScalarType, SensorDimension, StateDimension>& measurementMatrix) {
-        // 1. Innovation: y = z - H * x
-        const Eigen::Matrix<ScalarType, SensorDimension, 1> z = sensorReading;
-        const Eigen::Matrix<ScalarType, SensorDimension, 1> innovation =
-            z - measurementMatrix * this->mStateVector;
-
-        // 2. Innovation covariance: S = H * P * H^T + R
-        const Eigen::Matrix<ScalarType, SensorDimension, StateDimension> hp =
-            measurementMatrix * this->mErrorCovarianceMatrix;
-        const Eigen::Matrix<ScalarType, SensorDimension, SensorDimension> innovationCov =
-            hp * measurementMatrix.transpose() + sensorErrorCovariance;
-
-        // 3. Kalman gain: K = P * H^T * S^{-1} (solved via LDLT without explicit inverse)
-        const Eigen::LDLT<Eigen::Matrix<ScalarType, SensorDimension, SensorDimension>> ldlt(
-            innovationCov);
-        const Eigen::Matrix<ScalarType, StateDimension, SensorDimension> kalmanGain =
-            ldlt.solve(measurementMatrix * this->mErrorCovarianceMatrix.transpose()).transpose();
-
-        // 4. State update: x = x + K * y
-        this->mStateVector += kalmanGain * innovation;
-
-        // 5. Covariance update (Joseph form): P = (I - K * H) * P * (I - K * H)^T + K * R * K^T
-        const Eigen::Matrix<ScalarType, StateDimension, StateDimension> iMinusKh =
-            StateSpaceMatrix::Identity() - kalmanGain * measurementMatrix;
-        this->mErrorCovarianceMatrix =
-            iMinusKh * this->mErrorCovarianceMatrix * iMinusKh.transpose() +
-            kalmanGain * sensorErrorCovariance * kalmanGain.transpose();
-    }
-
     const StateSpaceMatrix& GetTransitionMatrix() const { return mTransitionMatrix; }
 
   private:

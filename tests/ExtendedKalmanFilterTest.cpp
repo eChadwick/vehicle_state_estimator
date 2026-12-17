@@ -136,6 +136,51 @@ TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, Predict) {
     EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedCovariance, 1e-12));
 }
 
+TEST_F(ExtendedKalmanFilterZeroAllocationTestFixture, Update) {
+    using StateSpaceVector = Eigen::Matrix<double, 2, 1>;
+    using StateSpaceMatrix = Eigen::Matrix<double, 2, 2>;
+    using SensorSpaceVector = Eigen::Matrix<double, 2, 1>;
+    using SensorSpaceMatrix = Eigen::Matrix<double, 2, 2>;
+    using SensorToStateMatrix = Eigen::Matrix<double, 2, 2>;
+
+    StateSpaceVector initialState;
+    initialState << 10.0, 2.0;
+
+    // clang-format off
+    StateSpaceMatrix initialCovariance;
+    initialCovariance << 4.0, 0.0,
+                         0.0, 1.0;
+
+    StateSpaceMatrix processNoise;
+    processNoise << 0.1, 0.0,
+                    0.0, 0.1;
+
+    SensorToStateMatrix H;
+    H << 1.0, 0.0,
+         0.0, 1.0;
+
+    SensorSpaceMatrix measurementNoise;
+    measurementNoise << 4.0, 0.0,
+                        0.0, 1.0;
+
+    SensorSpaceVector measurement;
+    measurement << 12.0, 4.0;
+
+    StateSpaceVector expectedState;
+    expectedState << 11.0, 3.0;
+
+    StateSpaceMatrix expectedCovariance;
+    expectedCovariance << 2.0, 0.0,
+                          0.0, 0.5;
+    // clang-format on
+
+    ExtendedKalmanFilter<double, 2> uUt(initialState, initialCovariance, processNoise);
+    uUt.Update(measurement, measurementNoise, H);
+
+    EXPECT_TRUE(uUt.GetStateVector().isApprox(expectedState));
+    EXPECT_TRUE(uUt.GetErrorCovarianceMatrix().isApprox(expectedCovariance));
+}
+
 TEST(ExtendedKalmanFilterInitTests, InitWithAsymmetricErrorCovarianceIsError) {
     FilterParams<double, 2> params;
     params.errorCovarianceMatrix(1, 0)++;
